@@ -9,7 +9,8 @@
   }
 
   const translations = {
-    'My order': 'Mano užsakymas',
+    'My order':
+      'Mano užsakymas',
 
     'View order details':
       'Peržiūrėti užsakymo informaciją',
@@ -29,7 +30,7 @@
     'View order':
       'Peržiūrėti užsakymą',
 
-    // Pickup point widget
+    // Pickup widget
     'Filter':
       'Filtras',
 
@@ -69,6 +70,24 @@
     'Box':
       'Paštomatas',
 
+    'Locker':
+      'Paštomatas',
+
+    'Parcel locker':
+      'Paštomatas',
+
+    'Select':
+      'Pasirinkti',
+
+    'Confirm':
+      'Patvirtinti',
+
+    'Close':
+      'Uždaryti',
+
+    'Back':
+      'Atgal',
+
     // Review consent
     'I do not consent to receiving request to review the online store and its products':
       'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus',
@@ -85,13 +104,20 @@
       'pvz., john.doe@example.com',
 
     'Search':
-      'Ieškoti'
+      'Ieškoti',
+
+    'Search pickup point':
+      'Ieškoti atsiėmimo punkto',
+
+    'Search pickup points':
+      'Ieškoti atsiėmimo punktų'
   };
 
   const partialTranslations = [
     {
       pattern:
         /I do not consent to receiving requests? to review the online store and its products/gi,
+
       replacement:
         'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
     },
@@ -99,6 +125,7 @@
     {
       pattern:
         /I do not consent to receiving requests? to review online store and its products/gi,
+
       replacement:
         'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
     }
@@ -113,9 +140,6 @@
     'TEXTAREA'
   ]);
 
-  const observedIframeDocuments = new WeakSet();
-  const preparedPickupIframes = new WeakSet();
-
   function cleanText(value) {
     return String(value || '')
       .replace(/\u00a0/g, ' ')
@@ -124,12 +148,14 @@
   }
 
   const normalizedTranslations = new Map(
-    Object.entries(translations).map(function (entry) {
-      return [
-        cleanText(entry[0]).toLowerCase(),
-        entry[1]
-      ];
-    })
+    Object.entries(translations).map(
+      function (entry) {
+        return [
+          cleanText(entry[0]).toLowerCase(),
+          entry[1]
+        ];
+      }
+    )
   );
 
   function getExactTranslation(value) {
@@ -139,20 +165,29 @@
   }
 
   function applyPartialTranslations(value) {
-    let result = String(value || '');
+    let result =
+      String(value || '');
 
-    partialTranslations.forEach(function (item) {
-      result = result.replace(
-        item.pattern,
-        item.replacement
-      );
-    });
+    partialTranslations.forEach(
+      function (item) {
+        result =
+          result.replace(
+            item.pattern,
+            item.replacement
+          );
+      }
+    );
 
     return result;
   }
 
   function translateTextNode(node) {
-    if (!node || !node.parentElement) return;
+    if (
+      !node ||
+      !node.parentElement
+    ) {
+      return;
+    }
 
     if (
       SKIP_TAGS.has(
@@ -162,12 +197,15 @@
       return;
     }
 
-    const original = node.nodeValue;
+    const original =
+      node.nodeValue;
 
     if (!original) return;
 
     const exact =
-      getExactTranslation(original);
+      getExactTranslation(
+        original
+      );
 
     if (exact) {
       const leading =
@@ -177,53 +215,73 @@
         original.match(/\s*$/)?.[0] || '';
 
       node.nodeValue =
-        leading + exact + trailing;
+        leading +
+        exact +
+        trailing;
 
       return;
     }
 
     const partial =
-      applyPartialTranslations(original);
+      applyPartialTranslations(
+        original
+      );
 
-    if (partial !== original) {
-      node.nodeValue = partial;
+    if (
+      partial !== original
+    ) {
+      node.nodeValue =
+        partial;
     }
   }
 
   function translateTextNodes(root) {
     if (!root) return;
 
-    if (root.nodeType === Node.TEXT_NODE) {
+    if (
+      root.nodeType ===
+      Node.TEXT_NODE
+    ) {
       translateTextNode(root);
       return;
     }
 
-    const doc =
-      root.ownerDocument || document;
+    let doc =
+      root.ownerDocument ||
+      document;
 
-    const walker =
-      doc.createTreeWalker(
-        root,
-        NodeFilter.SHOW_TEXT,
-        {
-          acceptNode: function (node) {
-            if (
-              node.parentElement &&
-              SKIP_TAGS.has(
-                node.parentElement.tagName
-              )
-            ) {
-              return NodeFilter.FILTER_REJECT;
-            }
+    let walker;
 
-            return NodeFilter.FILTER_ACCEPT;
+    try {
+      walker =
+        doc.createTreeWalker(
+          root,
+          NodeFilter.SHOW_TEXT,
+          {
+            acceptNode:
+              function (node) {
+                if (
+                  node.parentElement &&
+                  SKIP_TAGS.has(
+                    node.parentElement.tagName
+                  )
+                ) {
+                  return NodeFilter.FILTER_REJECT;
+                }
+
+                return NodeFilter.FILTER_ACCEPT;
+              }
           }
-        }
-      );
+        );
+    } catch (e) {
+      return;
+    }
 
     const nodes = [];
 
-    while (walker.nextNode()) {
+    while (
+      walker.nextNode()
+    ) {
       nodes.push(
         walker.currentNode
       );
@@ -243,49 +301,115 @@
     }
 
     root
-      .querySelectorAll('[placeholder]')
-      .forEach(function (element) {
-        const original =
-          cleanText(
-            element.getAttribute('placeholder')
-          );
+      .querySelectorAll(
+        '[placeholder]'
+      )
+      .forEach(
+        function (element) {
+          const original =
+            cleanText(
+              element.getAttribute(
+                'placeholder'
+              )
+            );
 
-        const translated =
-          placeholderTranslations[original] ||
-          getExactTranslation(original);
+          const translated =
+            placeholderTranslations[
+              original
+            ] ||
+            getExactTranslation(
+              original
+            );
 
-        if (translated) {
-          element.setAttribute(
-            'placeholder',
-            translated
-          );
+          if (translated) {
+            element.setAttribute(
+              'placeholder',
+              translated
+            );
+          }
         }
-      });
+      );
 
     root
       .querySelectorAll(
         '[title], [aria-label]'
       )
-      .forEach(function (element) {
-        [
-          'title',
-          'aria-label'
-        ].forEach(function (attribute) {
-          if (
-            !element.hasAttribute(attribute)
-          ) {
-            return;
-          }
+      .forEach(
+        function (element) {
+          [
+            'title',
+            'aria-label'
+          ].forEach(
+            function (attribute) {
+              if (
+                !element.hasAttribute(
+                  attribute
+                )
+              ) {
+                return;
+              }
 
+              const original =
+                element.getAttribute(
+                  attribute
+                );
+
+              if (!original) return;
+
+              const exact =
+                getExactTranslation(
+                  original
+                );
+
+              if (exact) {
+                element.setAttribute(
+                  attribute,
+                  exact
+                );
+
+                return;
+              }
+
+              const partial =
+                applyPartialTranslations(
+                  original
+                );
+
+              if (
+                partial !== original
+              ) {
+                element.setAttribute(
+                  attribute,
+                  partial
+                );
+              }
+            }
+          );
+        }
+      );
+
+    root
+      .querySelectorAll(
+        'input, button'
+      )
+      .forEach(
+        function (element) {
           const original =
-            element.getAttribute(attribute);
+            element.value;
+
+          if (!original) return;
 
           const exact =
-            getExactTranslation(original);
+            getExactTranslation(
+              original
+            );
 
           if (exact) {
+            element.value =
+              exact;
+
             element.setAttribute(
-              attribute,
+              'value',
               exact
             );
 
@@ -293,64 +417,35 @@
           }
 
           const partial =
-            applyPartialTranslations(original);
+            applyPartialTranslations(
+              original
+            );
 
           if (
             partial !== original
           ) {
+            element.value =
+              partial;
+
             element.setAttribute(
-              attribute,
+              'value',
               partial
             );
           }
-        });
-      });
-
-    root
-      .querySelectorAll(
-        'input, button'
-      )
-      .forEach(function (element) {
-        const original =
-          element.value;
-
-        if (!original) return;
-
-        const exact =
-          getExactTranslation(original);
-
-        if (exact) {
-          element.value = exact;
-
-          element.setAttribute(
-            'value',
-            exact
-          );
-
-          return;
         }
-
-        const partial =
-          applyPartialTranslations(original);
-
-        if (
-          partial !== original
-        ) {
-          element.value = partial;
-
-          element.setAttribute(
-            'value',
-            partial
-          );
-        }
-      });
+      );
   }
 
   function translateRoot(root) {
     if (!root) return;
 
-    translateTextNodes(root);
-    translateAttributes(root);
+    translateTextNodes(
+      root
+    );
+
+    translateAttributes(
+      root
+    );
   }
 
   function translateShadowRoots(doc) {
@@ -363,146 +458,101 @@
 
     doc
       .querySelectorAll('*')
-      .forEach(function (host) {
-        if (!host.shadowRoot) return;
-
-        translateRoot(
-          host.shadowRoot
-        );
-      });
-  }
-
-  function observeIframeDocument(doc) {
-    if (
-      !doc ||
-      observedIframeDocuments.has(doc)
-    ) {
-      return;
-    }
-
-    const target =
-      doc.documentElement || doc.body;
-
-    if (!target) return;
-
-    observedIframeDocuments.add(doc);
-
-    let scheduled = false;
-
-    const observer =
-      new MutationObserver(function () {
-        if (scheduled) return;
-
-        scheduled = true;
-
-        window.requestAnimationFrame(
-          function () {
-            scheduled = false;
-
-            if (doc.body) {
-              translateRoot(
-                doc.body
-              );
-
-              translateShadowRoots(
-                doc
-              );
-            }
-          }
-        );
-      });
-
-    observer.observe(
-      target,
-      {
-        childList: true,
-        subtree: true,
-        characterData: true,
-        attributes: true,
-        attributeFilter: [
-          'placeholder',
-          'value',
-          'title',
-          'aria-label'
-        ]
-      }
-    );
-  }
-
-  function getPickupWidgetIframe() {
-    return document.querySelector(
-      'iframe[src*="/action/pickupPointWidget/"]'
-    );
-  }
-
-  function translatePickupWidget() {
-    const iframe =
-      getPickupWidgetIframe();
-
-    if (!iframe) return;
-
-    if (
-      !preparedPickupIframes.has(iframe)
-    ) {
-      preparedPickupIframes.add(iframe);
-
-      iframe.addEventListener(
-        'load',
-        function () {
-          [
-            0,
-            100,
-            300,
-            750,
-            1500
-          ].forEach(function (delay) {
-            window.setTimeout(
-              translatePickupWidget,
-              delay
+      .forEach(
+        function (host) {
+          if (
+            host.shadowRoot
+          ) {
+            translateRoot(
+              host.shadowRoot
             );
-          });
+          }
         }
       );
-    }
+  }
 
-    try {
-      const doc =
-        iframe.contentDocument ||
-        iframe.contentWindow?.document;
+  function translatePickupWidgets() {
+    const iframes =
+      document.querySelectorAll(
+        'iframe[src*="/action/pickupPointWidget/"]'
+      );
 
-      if (
-        !doc ||
-        !doc.body
-      ) {
-        return;
+    iframes.forEach(
+      function (iframe) {
+        try {
+          const doc =
+            iframe.contentDocument ||
+            iframe.contentWindow?.document;
+
+          if (
+            !doc ||
+            !doc.body
+          ) {
+            return;
+          }
+
+          translateRoot(
+            doc.body
+          );
+
+          translateShadowRoots(
+            doc
+          );
+
+          // Search input
+          doc
+            .querySelectorAll(
+              '[placeholder]'
+            )
+            .forEach(
+              function (element) {
+                const original =
+                  cleanText(
+                    element.getAttribute(
+                      'placeholder'
+                    )
+                  );
+
+                const translated =
+                  placeholderTranslations[
+                    original
+                  ] ||
+                  getExactTranslation(
+                    original
+                  );
+
+                if (translated) {
+                  element.setAttribute(
+                    'placeholder',
+                    translated
+                  );
+                }
+              }
+            );
+
+        } catch (e) {
+          // Ak browser zablokuje prístup
+          // do iframe, nič nerozbíjame.
+        }
       }
-
-      translateRoot(
-        doc.body
-      );
-
-      translateShadowRoots(
-        doc
-      );
-
-      observeIframeDocument(
-        doc
-      );
-    } catch (error) {
-      // Ak by sa iframe zmenil na cross-origin,
-      // prehliadač prístup zablokuje.
-    }
+    );
   }
 
   function isMyOrderPage() {
     return (
-      window.location.pathname === '/my-order/' ||
-      window.location.pathname === '/my-order'
+      window.location.pathname ===
+        '/my-order/' ||
+      window.location.pathname ===
+        '/my-order'
     );
   }
 
   function updatePageMetadata() {
-    if (!isMyOrderPage()) return;
+    if (
+      !isMyOrderPage()
+    ) {
+      return;
+    }
 
     const title =
       'Mano užsakymo informacija | Giovani';
@@ -510,7 +560,8 @@
     const description =
       'Peržiūrėkite savo Giovani užsakymo informaciją įvedę užsakymo numerį ir užsakymo metu naudotą el. pašto adresą.';
 
-    document.title = title;
+    document.title =
+      title;
 
     let meta =
       document.querySelector(
@@ -519,7 +570,9 @@
 
     if (!meta) {
       meta =
-        document.createElement('meta');
+        document.createElement(
+          'meta'
+        );
 
       meta.setAttribute(
         'name',
@@ -538,7 +591,11 @@
   }
 
   function translateEverything() {
-    if (!document.body) return;
+    if (
+      !document.body
+    ) {
+      return;
+    }
 
     translateRoot(
       document.body
@@ -548,7 +605,7 @@
       document
     );
 
-    translatePickupWidget();
+    translatePickupWidgets();
 
     updatePageMetadata();
   }
@@ -556,18 +613,25 @@
   function start() {
     translateEverything();
 
-    let scheduled = false;
+    let scheduled =
+      false;
 
     const observer =
       new MutationObserver(
         function () {
-          if (scheduled) return;
+          if (
+            scheduled
+          ) {
+            return;
+          }
 
-          scheduled = true;
+          scheduled =
+            true;
 
           window.requestAnimationFrame(
             function () {
-              scheduled = false;
+              scheduled =
+                false;
 
               translateEverything();
             }
@@ -591,19 +655,6 @@
       }
     );
 
-    const pickupObserver =
-      new MutationObserver(function () {
-        translatePickupWidget();
-      });
-
-    pickupObserver.observe(
-      document.documentElement,
-      {
-        childList: true,
-        subtree: true
-      }
-    );
-
     [
       100,
       300,
@@ -611,16 +662,27 @@
       1500,
       3000,
       5000
-    ].forEach(function (delay) {
-      window.setTimeout(
-        translateEverything,
-        delay
-      );
-    });
+    ].forEach(
+      function (delay) {
+        window.setTimeout(
+          translateEverything,
+          delay
+        );
+      }
+    );
+
+    // Pickup widget sa môže
+    // kompletne prerenderovať.
+    // Preto ho kontrolujeme opakovane.
+    window.setInterval(
+      translatePickupWidgets,
+      300
+    );
   }
 
   if (
-    document.readyState === 'loading'
+    document.readyState ===
+    'loading'
   ) {
     document.addEventListener(
       'DOMContentLoaded',
