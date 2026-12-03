@@ -29,9 +29,23 @@
 
     'View order':
       'Peržiūrėti užsakymą',
+    
+    'Serviced point': 'Aptarnavimo punktas',
+'Choose': 'Pasirinkti',
+    
+'Choose pickup point': 'Pasirinkti atsiėmimo punktą',
+'Opening hours': 'Darbo laikas',
+    
+'Pickup point ID': 'Atsiėmimo punkto ID',
+    
+'Pickup point type': 'Atsiėmimo punkto tipas',
+    
+'Carier': 'Vežėjas',
 
     'I do not consent to receiving requests to review the online store and its products':
       'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
+    
+    
   };
 
   /*
