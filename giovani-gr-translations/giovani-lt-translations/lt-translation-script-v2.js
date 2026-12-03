@@ -8,13 +8,8 @@
     return;
   }
 
-  /* =========================================================
-     PREKLADY
-  ========================================================= */
-
   const translations = {
-    'My order':
-      'Mano užsakymas',
+    'My order': 'Mano užsakymas',
 
     'View order details':
       'Peržiūrėti užsakymo informaciją',
@@ -34,8 +29,7 @@
     'View order':
       'Peržiūrėti užsakymą',
 
-    /* DPD / pickup point widget */
-
+    // Pickup point widget
     'Filter':
       'Filtras',
 
@@ -57,7 +51,6 @@
     'Carrier':
       'Vežėjas',
 
-    /* pre prípad preklepu v doplnku */
     'Carier':
       'Vežėjas',
 
@@ -76,66 +69,13 @@
     'Box':
       'Paštomatas',
 
-    'Locker':
-      'Paštomatas',
-
-    'Parcel locker':
-      'Paštomatas',
-
-    'Show on map':
-      'Rodyti žemėlapyje',
-
-    'Show details':
-      'Rodyti informaciją',
-
-    'Close':
-      'Uždaryti',
-
-    'Back':
-      'Atgal',
-
-    'Confirm':
-      'Patvirtinti',
-
-    'Select':
-      'Pasirinkti',
-
-    /* review consent */
-
+    // Review consent
     'I do not consent to receiving request to review the online store and its products':
       'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus',
 
     'I do not consent to receiving requests to review the online store and its products':
       'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
   };
-
-
-  /* =========================================================
-     ČIASTOČNÉ PREKLADY
-  ========================================================= */
-
-  const partialTranslations = [
-    {
-      pattern:
-        /I do not consent to receiving requests? to review the online store and its products/gi,
-
-      replacement:
-        'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
-    },
-
-    {
-      pattern:
-        /I do not consent to receiving requests? to review online store and its products/gi,
-
-      replacement:
-        'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
-    }
-  ];
-
-
-  /* =========================================================
-     PLACEHOLDERY
-  ========================================================= */
 
   const placeholderTranslations = {
     'e.g. 123456':
@@ -145,19 +85,24 @@
       'pvz., john.doe@example.com',
 
     'Search':
-      'Ieškoti',
-
-    'Search pickup point':
-      'Ieškoti atsiėmimo punkto',
-
-    'Search pickup points':
-      'Ieškoti atsiėmimo punktų'
+      'Ieškoti'
   };
 
+  const partialTranslations = [
+    {
+      pattern:
+        /I do not consent to receiving requests? to review the online store and its products/gi,
+      replacement:
+        'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
+    },
 
-  /* =========================================================
-     NASTAVENIA
-  ========================================================= */
+    {
+      pattern:
+        /I do not consent to receiving requests? to review online store and its products/gi,
+      replacement:
+        'Atsisakau gauti prašymus įvertinti internetinę parduotuvę ir jos produktus'
+    }
+  ];
 
   const SKIP_TAGS = new Set([
     'SCRIPT',
@@ -168,13 +113,8 @@
     'TEXTAREA'
   ]);
 
-  const observedDocuments = new WeakSet();
-  const iframeLoadHandlers = new WeakSet();
-
-
-  /* =========================================================
-     POMOCNÉ FUNKCIE
-  ========================================================= */
+  const observedIframeDocuments = new WeakSet();
+  const preparedPickupIframes = new WeakSet();
 
   function cleanText(value) {
     return String(value || '')
@@ -183,23 +123,20 @@
       .trim();
   }
 
-
-  const normalizedTranslations = new Map();
-
-  Object.keys(translations).forEach(function (source) {
-    normalizedTranslations.set(
-      cleanText(source).toLowerCase(),
-      translations[source]
-    );
-  });
-
+  const normalizedTranslations = new Map(
+    Object.entries(translations).map(function (entry) {
+      return [
+        cleanText(entry[0]).toLowerCase(),
+        entry[1]
+      ];
+    })
+  );
 
   function getExactTranslation(value) {
     return normalizedTranslations.get(
       cleanText(value).toLowerCase()
     );
   }
-
 
   function applyPartialTranslations(value) {
     let result = String(value || '');
@@ -214,139 +151,25 @@
     return result;
   }
 
-
-  /* =========================================================
-     META DATA PRE /my-order/
-  ========================================================= */
-
-  function isMyOrderPage() {
-    return (
-      window.location.pathname === '/my-order/' ||
-      window.location.pathname === '/my-order'
-    );
-  }
-
-
-  function updatePageMetadata() {
-    if (!isMyOrderPage()) return;
-    if (!document.head) return;
-
-    const title =
-      'Mano užsakymo informacija | Giovani';
-
-    const description =
-      'Peržiūrėkite savo Giovani užsakymo informaciją įvedę užsakymo numerį ir užsakymo metu naudotą el. pašto adresą.';
-
-    document.title = title;
-
-    let metaDescription =
-      document.querySelector(
-        'meta[name="description"]'
-      );
-
-    if (!metaDescription) {
-      metaDescription =
-        document.createElement('meta');
-
-      metaDescription.setAttribute(
-        'name',
-        'description'
-      );
-
-      document.head.appendChild(
-        metaDescription
-      );
-    }
-
-    metaDescription.setAttribute(
-      'content',
-      description
-    );
-
-
-    let ogTitle =
-      document.querySelector(
-        'meta[property="og:title"]'
-      );
-
-    if (!ogTitle) {
-      ogTitle =
-        document.createElement('meta');
-
-      ogTitle.setAttribute(
-        'property',
-        'og:title'
-      );
-
-      document.head.appendChild(
-        ogTitle
-      );
-    }
-
-    ogTitle.setAttribute(
-      'content',
-      title
-    );
-
-
-    let ogDescription =
-      document.querySelector(
-        'meta[property="og:description"]'
-      );
-
-    if (!ogDescription) {
-      ogDescription =
-        document.createElement('meta');
-
-      ogDescription.setAttribute(
-        'property',
-        'og:description'
-      );
-
-      document.head.appendChild(
-        ogDescription
-      );
-    }
-
-    ogDescription.setAttribute(
-      'content',
-      description
-    );
-  }
-
-
-  /* =========================================================
-     TEXTOVÉ UZLY
-  ========================================================= */
-
   function translateTextNode(node) {
-    if (!node) return;
-
-    const parent =
-      node.parentElement;
-
-    if (!parent) return;
+    if (!node || !node.parentElement) return;
 
     if (
       SKIP_TAGS.has(
-        parent.tagName
+        node.parentElement.tagName
       )
     ) {
       return;
     }
 
-    const original =
-      node.nodeValue;
+    const original = node.nodeValue;
 
     if (!original) return;
 
-
-    /* presná zhoda */
-
-    const exactTranslation =
+    const exact =
       getExactTranslation(original);
 
-    if (exactTranslation) {
+    if (exact) {
       const leading =
         original.match(/^\s*/)?.[0] || '';
 
@@ -354,74 +177,53 @@
         original.match(/\s*$/)?.[0] || '';
 
       node.nodeValue =
-        leading +
-        exactTranslation +
-        trailing;
+        leading + exact + trailing;
 
       return;
     }
 
-
-    /* čiastočná zhoda */
-
-    const translated =
+    const partial =
       applyPartialTranslations(original);
 
-    if (translated !== original) {
-      node.nodeValue =
-        translated;
+    if (partial !== original) {
+      node.nodeValue = partial;
     }
   }
-
 
   function translateTextNodes(root) {
     if (!root) return;
 
-    if (
-      root.nodeType ===
-      Node.TEXT_NODE
-    ) {
+    if (root.nodeType === Node.TEXT_NODE) {
       translateTextNode(root);
       return;
     }
 
-    let walker;
+    const doc =
+      root.ownerDocument || document;
 
-    try {
-      walker =
-        root.ownerDocument
-          ? root.ownerDocument.createTreeWalker(
-              root,
-              NodeFilter.SHOW_TEXT,
-              {
-                acceptNode: function (node) {
-                  if (
-                    node.parentElement &&
-                    SKIP_TAGS.has(
-                      node.parentElement.tagName
-                    )
-                  ) {
-                    return NodeFilter.FILTER_REJECT;
-                  }
+    const walker =
+      doc.createTreeWalker(
+        root,
+        NodeFilter.SHOW_TEXT,
+        {
+          acceptNode: function (node) {
+            if (
+              node.parentElement &&
+              SKIP_TAGS.has(
+                node.parentElement.tagName
+              )
+            ) {
+              return NodeFilter.FILTER_REJECT;
+            }
 
-                  return NodeFilter.FILTER_ACCEPT;
-                }
-              }
-            )
-          : document.createTreeWalker(
-              root,
-              NodeFilter.SHOW_TEXT
-            );
-
-    } catch (e) {
-      return;
-    }
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        }
+      );
 
     const nodes = [];
 
-    while (
-      walker.nextNode()
-    ) {
+    while (walker.nextNode()) {
       nodes.push(
         walker.currentNode
       );
@@ -432,11 +234,6 @@
     );
   }
 
-
-  /* =========================================================
-     ATRIBÚTY
-  ========================================================= */
-
   function translateAttributes(root) {
     if (
       !root ||
@@ -445,27 +242,17 @@
       return;
     }
 
-
-    /* placeholder */
-
     root
       .querySelectorAll('[placeholder]')
       .forEach(function (element) {
-
         const original =
           cleanText(
-            element.getAttribute(
-              'placeholder'
-            )
+            element.getAttribute('placeholder')
           );
 
         const translated =
-          placeholderTranslations[
-            original
-          ] ||
-          getExactTranslation(
-            original
-          );
+          placeholderTranslations[original] ||
+          getExactTranslation(original);
 
         if (translated) {
           element.setAttribute(
@@ -475,39 +262,26 @@
         }
       });
 
-
-    /* title + aria-label */
-
     root
       .querySelectorAll(
         '[title], [aria-label]'
       )
       .forEach(function (element) {
-
         [
           'title',
           'aria-label'
         ].forEach(function (attribute) {
-
           if (
-            !element.hasAttribute(
-              attribute
-            )
+            !element.hasAttribute(attribute)
           ) {
             return;
           }
 
           const original =
-            element.getAttribute(
-              attribute
-            );
-
-          if (!original) return;
+            element.getAttribute(attribute);
 
           const exact =
-            getExactTranslation(
-              original
-            );
+            getExactTranslation(original);
 
           if (exact) {
             element.setAttribute(
@@ -518,44 +292,35 @@
             return;
           }
 
-          const translated =
-            applyPartialTranslations(
-              original
-            );
+          const partial =
+            applyPartialTranslations(original);
 
           if (
-            translated !== original
+            partial !== original
           ) {
             element.setAttribute(
               attribute,
-              translated
+              partial
             );
           }
         });
       });
-
-
-    /* input / button value */
 
     root
       .querySelectorAll(
         'input, button'
       )
       .forEach(function (element) {
-
         const original =
           element.value;
 
         if (!original) return;
 
         const exact =
-          getExactTranslation(
-            original
-          );
+          getExactTranslation(original);
 
         if (exact) {
-          element.value =
-            exact;
+          element.value = exact;
 
           element.setAttribute(
             'value',
@@ -565,29 +330,21 @@
           return;
         }
 
-        const translated =
-          applyPartialTranslations(
-            original
-          );
+        const partial =
+          applyPartialTranslations(original);
 
         if (
-          translated !== original
+          partial !== original
         ) {
-          element.value =
-            translated;
+          element.value = partial;
 
           element.setAttribute(
             'value',
-            translated
+            partial
           );
         }
       });
   }
-
-
-  /* =========================================================
-     PREKLAD ROOT ELEMENTU
-  ========================================================= */
 
   function translateRoot(root) {
     if (!root) return;
@@ -596,42 +353,9 @@
     translateAttributes(root);
   }
 
-
-  /* =========================================================
-     SHADOW DOM
-  ========================================================= */
-
-  function translateShadowRoot(
-    shadowRoot
-  ) {
-    if (!shadowRoot) return;
-
-    translateRoot(
-      shadowRoot
-    );
-
-    shadowRoot
-      .querySelectorAll('*')
-      .forEach(function (host) {
-
-        if (
-          host.shadowRoot
-        ) {
-          translateShadowRoot(
-            host.shadowRoot
-          );
-        }
-      });
-  }
-
-
-  function translateAllShadowRoots(
-    rootDocument
-  ) {
-    const doc =
-      rootDocument || document;
-
+  function translateShadowRoots(doc) {
     if (
+      !doc ||
       !doc.querySelectorAll
     ) {
       return;
@@ -640,225 +364,53 @@
     doc
       .querySelectorAll('*')
       .forEach(function (host) {
+        if (!host.shadowRoot) return;
 
-        if (
+        translateRoot(
           host.shadowRoot
-        ) {
-          translateShadowRoot(
-            host.shadowRoot
-          );
-        }
-      });
-  }
-
-
-  /* =========================================================
-     IFRAME
-  ========================================================= */
-
-  function getIframeDocument(
-    iframe
-  ) {
-    try {
-      return (
-        iframe.contentDocument ||
-        iframe.contentWindow?.document ||
-        null
-      );
-
-    } catch (e) {
-
-      /*
-       * Cross-origin iframe.
-       * Prehliadač prístup nepovolí.
-       */
-
-      return null;
-    }
-  }
-
-
-  function translateIframe(
-    iframe
-  ) {
-    const iframeDocument =
-      getIframeDocument(
-        iframe
-      );
-
-    if (
-      !iframeDocument ||
-      !iframeDocument.body
-    ) {
-      return;
-    }
-
-    translateRoot(
-      iframeDocument.body
-    );
-
-    translateAllShadowRoots(
-      iframeDocument
-    );
-
-    observeDocument(
-      iframeDocument
-    );
-
-    /*
-     * Ak iframe obsahuje ďalší iframe,
-     * skontrolujeme aj ten.
-     */
-
-    iframeDocument
-      .querySelectorAll('iframe')
-      .forEach(function (nestedIframe) {
-        translateIframe(
-          nestedIframe
         );
       });
   }
 
-
-  function prepareIframe(
-    iframe
-  ) {
-    if (!iframe) return;
-
-    translateIframe(
-      iframe
-    );
-
+  function observeIframeDocument(doc) {
     if (
-      !iframeLoadHandlers.has(
-        iframe
-      )
-    ) {
-      iframeLoadHandlers.add(
-        iframe
-      );
-
-      iframe.addEventListener(
-        'load',
-        function () {
-
-          window.setTimeout(
-            function () {
-              translateIframe(
-                iframe
-              );
-            },
-            50
-          );
-
-          window.setTimeout(
-            function () {
-              translateIframe(
-                iframe
-              );
-            },
-            300
-          );
-
-          window.setTimeout(
-            function () {
-              translateIframe(
-                iframe
-              );
-            },
-            1000
-          );
-        }
-      );
-    }
-  }
-
-
-  function translateAllIframes(
-    rootDocument
-  ) {
-    const doc =
-      rootDocument || document;
-
-    if (
-      !doc.querySelectorAll
+      !doc ||
+      observedIframeDocuments.has(doc)
     ) {
       return;
     }
-
-    doc
-      .querySelectorAll('iframe')
-      .forEach(function (iframe) {
-
-        prepareIframe(
-          iframe
-        );
-      });
-  }
-
-
-  /* =========================================================
-     MUTATION OBSERVER
-  ========================================================= */
-
-  function observeDocument(
-    doc
-  ) {
-    if (!doc) return;
-
-    if (
-      observedDocuments.has(
-        doc
-      )
-    ) {
-      return;
-    }
-
-    observedDocuments.add(
-      doc
-    );
 
     const target =
-      doc.documentElement ||
-      doc.body;
+      doc.documentElement || doc.body;
 
     if (!target) return;
+
+    observedIframeDocuments.add(doc);
 
     let scheduled = false;
 
     const observer =
-      new MutationObserver(
-        function () {
+      new MutationObserver(function () {
+        if (scheduled) return;
 
-          if (scheduled) {
-            return;
-          }
+        scheduled = true;
 
-          scheduled = true;
+        window.requestAnimationFrame(
+          function () {
+            scheduled = false;
 
-          window.requestAnimationFrame(
-            function () {
-              scheduled = false;
-
-              if (
+            if (doc.body) {
+              translateRoot(
                 doc.body
-              ) {
-                translateRoot(
-                  doc.body
-                );
-              }
-
-              translateAllShadowRoots(
-                doc
               );
 
-              translateAllIframes(
+              translateShadowRoots(
                 doc
               );
             }
-          );
-        }
-      );
+          }
+        );
+      });
 
     observer.observe(
       target,
@@ -877,50 +429,180 @@
     );
   }
 
+  function getPickupWidgetIframe() {
+    return document.querySelector(
+      'iframe[src*="/action/pickupPointWidget/"]'
+    );
+  }
 
-  /* =========================================================
-     HLAVNÝ PREKLAD
-  ========================================================= */
+  function translatePickupWidget() {
+    const iframe =
+      getPickupWidgetIframe();
+
+    if (!iframe) return;
+
+    if (
+      !preparedPickupIframes.has(iframe)
+    ) {
+      preparedPickupIframes.add(iframe);
+
+      iframe.addEventListener(
+        'load',
+        function () {
+          [
+            0,
+            100,
+            300,
+            750,
+            1500
+          ].forEach(function (delay) {
+            window.setTimeout(
+              translatePickupWidget,
+              delay
+            );
+          });
+        }
+      );
+    }
+
+    try {
+      const doc =
+        iframe.contentDocument ||
+        iframe.contentWindow?.document;
+
+      if (
+        !doc ||
+        !doc.body
+      ) {
+        return;
+      }
+
+      translateRoot(
+        doc.body
+      );
+
+      translateShadowRoots(
+        doc
+      );
+
+      observeIframeDocument(
+        doc
+      );
+    } catch (error) {
+      // Ak by sa iframe zmenil na cross-origin,
+      // prehliadač prístup zablokuje.
+    }
+  }
+
+  function isMyOrderPage() {
+    return (
+      window.location.pathname === '/my-order/' ||
+      window.location.pathname === '/my-order'
+    );
+  }
+
+  function updatePageMetadata() {
+    if (!isMyOrderPage()) return;
+
+    const title =
+      'Mano užsakymo informacija | Giovani';
+
+    const description =
+      'Peržiūrėkite savo Giovani užsakymo informaciją įvedę užsakymo numerį ir užsakymo metu naudotą el. pašto adresą.';
+
+    document.title = title;
+
+    let meta =
+      document.querySelector(
+        'meta[name="description"]'
+      );
+
+    if (!meta) {
+      meta =
+        document.createElement('meta');
+
+      meta.setAttribute(
+        'name',
+        'description'
+      );
+
+      document.head.appendChild(
+        meta
+      );
+    }
+
+    meta.setAttribute(
+      'content',
+      description
+    );
+  }
 
   function translateEverything() {
-    if (
-      !document.body
-    ) {
-      return;
-    }
+    if (!document.body) return;
 
     translateRoot(
       document.body
     );
 
-    translateAllShadowRoots(
+    translateShadowRoots(
       document
     );
 
-    translateAllIframes(
-      document
-    );
+    translatePickupWidget();
 
     updatePageMetadata();
   }
 
-
-  /* =========================================================
-     START
-  ========================================================= */
-
   function start() {
     translateEverything();
 
-    observeDocument(
-      document
+    let scheduled = false;
+
+    const observer =
+      new MutationObserver(
+        function () {
+          if (scheduled) return;
+
+          scheduled = true;
+
+          window.requestAnimationFrame(
+            function () {
+              scheduled = false;
+
+              translateEverything();
+            }
+          );
+        }
+      );
+
+    observer.observe(
+      document.documentElement,
+      {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+        attributeFilter: [
+          'placeholder',
+          'value',
+          'title',
+          'aria-label'
+        ]
+      }
     );
 
+    const pickupObserver =
+      new MutationObserver(function () {
+        translatePickupWidget();
+      });
 
-    /*
-     * Shoptet a externé doplnky sa
-     * môžu načítať neskôr.
-     */
+    pickupObserver.observe(
+      document.documentElement,
+      {
+        childList: true,
+        subtree: true
+      }
+    );
 
     [
       100,
@@ -930,7 +612,6 @@
       3000,
       5000
     ].forEach(function (delay) {
-
       window.setTimeout(
         translateEverything,
         delay
@@ -938,12 +619,9 @@
     });
   }
 
-
   if (
-    document.readyState ===
-    'loading'
+    document.readyState === 'loading'
   ) {
-
     document.addEventListener(
       'DOMContentLoaded',
       start,
@@ -951,9 +629,7 @@
         once: true
       }
     );
-
   } else {
-
     start();
   }
 
