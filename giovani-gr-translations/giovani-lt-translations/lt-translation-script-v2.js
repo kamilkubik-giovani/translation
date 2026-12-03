@@ -246,7 +246,7 @@
       return;
     }
 
-    let doc =
+    const doc =
       root.ownerDocument ||
       document;
 
@@ -471,6 +471,50 @@
       );
   }
 
+  function fixPickupIframeOrigin() {
+    document
+      .querySelectorAll(
+        'iframe[src*="/action/pickupPointWidget/"]'
+      )
+      .forEach(
+        function (iframe) {
+          try {
+            const src =
+              iframe.getAttribute('src');
+
+            if (!src) return;
+
+            const url =
+              new URL(
+                src,
+                window.location.href
+              );
+
+            if (
+              url.hostname !==
+              window.location.hostname
+            ) {
+              url.hostname =
+                window.location.hostname;
+
+              const newSrc =
+                url.pathname +
+                url.search +
+                url.hash;
+
+              iframe.setAttribute(
+                'src',
+                newSrc
+              );
+            }
+
+          } catch (e) {
+            // nič
+          }
+        }
+      );
+  }
+
   function translatePickupWidgets() {
     const iframes =
       document.querySelectorAll(
@@ -499,7 +543,6 @@
             doc
           );
 
-          // Search input
           doc
             .querySelectorAll(
               '[placeholder]'
@@ -531,8 +574,7 @@
             );
 
         } catch (e) {
-          // Ak browser zablokuje prístup
-          // do iframe, nič nerozbíjame.
+          // cross-origin alebo iná ochrana
         }
       }
     );
@@ -597,6 +639,8 @@
       return;
     }
 
+    fixPickupIframeOrigin();
+
     translateRoot(
       document.body
     );
@@ -650,7 +694,8 @@
           'placeholder',
           'value',
           'title',
-          'aria-label'
+          'aria-label',
+          'src'
         ]
       }
     );
@@ -671,11 +716,11 @@
       }
     );
 
-    // Pickup widget sa môže
-    // kompletne prerenderovať.
-    // Preto ho kontrolujeme opakovane.
     window.setInterval(
-      translatePickupWidgets,
+      function () {
+        fixPickupIframeOrigin();
+        translatePickupWidgets();
+      },
       300
     );
   }
