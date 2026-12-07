@@ -9,6 +9,7 @@
   ],
   "translations": {
     "My personal details": "Mani personas dati",
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Nav iespējams iegādāties vairāk par 3 precēm.",
     "My orders": "Mani pasūtījumi",
     "I do not consent to receiving requests to review the online store and its products": "Es nepiekrītu saņemt lūgumus novērtēt interneta veikalu un tā produktus.",
     "My invoices": "Mani rēķini",
