@@ -11,6 +11,7 @@
   const translations = {
     "reviews": "avaliações",
     "Siga no Instagram": " Siga-nos no Instagram",
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Não é possível comprar mais de 3 unidades.",
     "Contato": "CONTACTO",
     "Cadastro": "Registo",
     "Senha novamente": "CONFIRMAR PALAVRA-PASSE", 
