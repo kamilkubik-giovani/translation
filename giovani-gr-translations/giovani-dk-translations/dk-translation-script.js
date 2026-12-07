@@ -11,6 +11,7 @@
   const translations = {
     'My personal details': 'Mine personlige oplysninger',
     'My orders': 'Mine ordrer',
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Det er ikke muligt at købe mere end 3 varer.",
     'My invoices': 'Mine fakturaer',
     'My proforma invoices': 'Mine proformafakturaer',
     'Client proforma invoices': 'Kundens proformafakturaer',
