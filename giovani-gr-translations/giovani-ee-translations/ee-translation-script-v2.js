@@ -10,6 +10,7 @@
   "translations": {
     "My personal details": "Minu isikuandmed",
     "My orders": "Minu tellimused",
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Rohkem kui 3 eset ei ole võimalik osta.",
     "I do not consent to receiving requests to review the online store and its products": "Ma ei nõustu saama palveid veebipoe ja selle toodete hindamiseks.",
     "My invoices": "Minu arved",
     "736 ratings": "736 hinnangut",
