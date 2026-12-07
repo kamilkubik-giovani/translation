@@ -11,6 +11,7 @@
   const translations = {
     "My personal details": "Τα προσωπικά μου στοιχεία",
     "Doporučené produkty": "Προτεινόμενα προϊόντα",
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Δεν είναι δυνατή η αγορά περισσότερων από 3 ειδών.",
     "Recommendet products": "Προτεινόμενα προϊόντα",
     "I have a discount coupon": "Έχω εκπτωτικό κουπόνι",
     "My orders": "Οι παραγγελίες μου",
