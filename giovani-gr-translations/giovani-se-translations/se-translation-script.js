@@ -7,6 +7,7 @@
   const translations = {
     "My personal details": "Mina personuppgifter",
     'Buy for': 'Köp för',
+    "Es ist nicht möglich, mehr als 3 Stück zu kaufen.":"Det är inte möjligt att köpa fler än 3 varor.",
     'Chat': 'Chatt',
     'and get': 'och få',
     'free shipping!': 'fri frakt!',
